@@ -1,8 +1,9 @@
 # Reporte: sin mínimo de casos (2027-01-01)
 
-**Estado al escribir este reporte:** cambios hechos y con commit local. Falta publicar:
-la instrucción pedía detenerse si cambiaba una cifra que ya se veía, y hay un caso
-(ver «Lo que detuvo la publicación»).
+**Estado:** publicado el 2027-01-01 con el commit `dffe064` (el cambio del sitio es
+`37c779b`). La página en línea es igual a `docs/index.html`. La publicación se detuvo
+primero porque cambiaba una cifra que ya se veía (ver «Lo que detuvo la publicación»);
+el titular aprobó publicar con las sumas por región completas.
 
 ## Línea base
 
@@ -54,9 +55,8 @@ rotos.
 - «Sin dato» también aparece en «Retención por comuna» con las cohortes «Anteriores» y
   «Todas», porque ahí no hay cifra de egresados que sirva de base. Antes decía «resguardo».
 
-## Pendientes
+## Pendiente
 
-- Publicar: `git push`, y comprobar que la página en línea es igual a `docs/index.html`.
 - La suite de `50_documentacion/suite/` todavía dice que se ocultan los grupos de menos
   de 8 personas. No estaba en lo pedido y no se tocó. Regenerarla requiere el paquete
   `suitedoc`, que no está instalado en esta máquina.
