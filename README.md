@@ -15,7 +15,7 @@ Valparaíso). Proyecto hermano de
 su arquitectura, su identidad visual y la lógica de agregación RBD → comuna →
 nacional, con una paleta propia de PAES.
 
-**Sitio publicado:** _pendiente de despliegue_.
+**Sitio publicado:** <https://tomgc.github.io/slep_paes/>
 
 ## Qué hace
 
@@ -76,9 +76,11 @@ en egresados; `FECHA_NACIMIENTO` en inscritos; Ley 19.628 / 21.719). Por eso viv
 **fuera del repo**, en la raíz de datos de OneDrive institucional apuntada por la
 variable de entorno `SLEP_PAES_DATA_ROOT`.
 
-El panorama publica únicamente **agregados territoriales** (`docs/index.html`), con
-supresión de celdas que pudieran individualizar (umbral k=8, alineado al
-k-anonimato del DEMRE). Ver `50_documentacion/activa/gobernanza_datos.md` para la
+El panorama publica únicamente **agregados territoriales** (`docs/index.html`) y
+muestra todos los grupos, también los de una sola persona: no hay un mínimo de
+casos. El DEMRE ya omite o agrupa registros con menos de 8 casos en los datos que
+publica; eso viene de la fuente y no se puede deshacer aquí. Ver
+`50_documentacion/activa/gobernanza_datos.md` para la
 clasificación de datos, `manifiesto_insumos.md` para qué archivo va dónde, y
 `contexto_paes.md` para la reseña de dominio (pruebas, escala 100-1000 e IRT, NEM,
 Ranking, etapas, estructura de las bases DEMRE).

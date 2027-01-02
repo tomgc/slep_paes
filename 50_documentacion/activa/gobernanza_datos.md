@@ -28,8 +28,9 @@ jamás entran a Git):
 
 Construye un panorama nacional del proceso PAES leído desde dos focos pares
 (cobertura del embudo y rendimiento de puntajes) y **publica solo agregados
-territoriales** (comuna, SLEP, región, nacional). El microdato por persona se usa
-únicamente para agregar; nunca se publica.
+territoriales** (comuna, SLEP, región, nacional). Las bases por persona se usan
+únicamente para agregar; nunca se publican. Un agregado puede corresponder a una
+sola persona (ver sección 2).
 
 ### 1.1 Insumos (en la raíz de DATOS, fuera del repo)
 
@@ -47,19 +48,26 @@ territoriales** (comuna, SLEP, región, nacional). El microdato por persona se u
 
 JSON embebido con **solo agregados territoriales** (cobertura por etapa,
 rendimiento por prueba), catálogos de comunas/SLEP/regiones y metadatos.
-**Ningún `ID_aux`, `MRUN`, `FECHA_NACIMIENTO` ni microdato cruza al producto.** Se
-verificará por doble vía (trazado de código + recuento parquet→sitio) antes de
-publicar, y toda celda con menos de `UMBRAL_SUPRESION_CELDA` (=8) personas se
-suprime.
+**Ningún `ID_aux`, `MRUN`, `FECHA_NACIMIENTO` ni fila de las bases cruza al
+producto.** Se verificará por doble vía (trazado de código + recuento
+parquet→sitio) antes de publicar. No se oculta ningún grupo por su tamaño.
 
-## 2. K-anonimato y supresión de celdas chicas
+## 2. Sin mínimo de casos
 
-- **En origen:** el DEMRE ya aplica **k-anonimato = 8** a sus datos abiertos (Ley
-  19.628). Ver `contexto_paes.md`.
-- **En el proyecto:** al agregar desde microdato a territorio, toda celda con
-  **< 8 personas** se suprime o etiqueta "n<8" (constante nombrada
-  `UMBRAL_SUPRESION_CELDA` en `10_utils/10_configuracion.R`), alineada al estándar
-  de la fuente. No es un número inventado.
+- **En el proyecto:** no hay un mínimo de casos para mostrar un resultado, aunque
+  sea de una sola persona (decisión del titular, 2026-12-29:
+  `decisiones/20261229_decision_sin_minimo_de_casos.md`). Los datos de origen son
+  públicos: cualquiera los puede bajar del DEMRE y del MINEDUC. La constante
+  `UMBRAL_SUPRESION_CELDA` de `10_utils/10_configuracion.R` vale 1, y con ese valor
+  `aplicar_supresion()` no oculta nada.
+- **Qué implica:** en un grupo de una sola persona, la media publicada es su
+  puntaje. El sitio la muestra por territorio, año, prueba, cohorte y dependencia,
+  sin identificador ni establecimiento.
+- **En origen:** el DEMRE ya omite o agrupa registros con menos de 8 casos en los
+  datos que publica (Ley 19.628; ver `contexto_paes.md`). Eso viene de la fuente y
+  el proyecto no lo puede deshacer.
+- **«Sin dato» en el sitio:** no hay ninguna persona en ese grupo. No señala una
+  cifra oculta.
 
 ## 3. Categoría según Ley 21.719
 
@@ -89,7 +97,7 @@ suprime.
 ## 5. Qué se versiona y qué no
 
 - **Se versiona (repo):** código, `10_utils/`, documentación, `docs/index.html`
-  (agregados con supresión), READMEs que documentan la estructura de datos.
+  (agregados, sin mínimo de casos), READMEs que documentan la estructura de datos.
 - **NO se versiona:** todo `20_insumos/` y `40_salidas/` (microdato, intermedios,
   motor con datos), `.Renviron`. Viven solo en la raíz de datos.
 - **Compuerta pre-commit:** antes de commitear, verificar que ningún archivo con

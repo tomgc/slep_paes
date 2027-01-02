@@ -77,7 +77,8 @@ estado: conocimiento de dominio estable; NO es insumo de datos (B.1)
 >   **Archivo C** (rendición y resultados), **base de postulaciones y
 >   seleccionados**. Llave de cruce anonimizada **`ID_aux`** (no RUN).
 > - **K-anonimato = 8** aplicado por el DEMRE en origen (umbral de confidencialidad
->   Ley 19.628): base de la constante `UMBRAL_SUPRESION_CELDA` del proyecto.
+>   Ley 19.628). El proyecto no agrega un mínimo propio: `UMBRAL_SUPRESION_CELDA`
+>   vale 1 desde el 2026-12-29.
 > - `COD_DEPE`: 1 Municipal, 2 Part. subvencionado, 3 Part. pagado, 4 Adm.
 >   Delegada, 5 SLEP. `RBD_ENS` = establecimiento de egreso de EM.
 
@@ -453,7 +454,7 @@ Cuando descargues estos archivos .rar históricos, notarás que las columnas tie
 ## Constantes metodológicas de auditoría de datos (slep_paes)
 
 > **Naturaleza — NO son constantes de código.** A diferencia de
-> `UMBRAL_SUPRESION_CELDA` (= 8, definida en `10_configuracion.R` y aplicada por el
+> `UMBRAL_SUPRESION_CELDA` (= 1, definida en `10_configuracion.R` y aplicada por el
 > pipeline), estos dos umbrales **no viven en ningún `.R`**: son **criterios de
 > decisión metodológicos** acordados con el titular para las **auditorías de datos**
 > del proyecto (panel adversarial = recálculo independiente desde los parquets crudos,

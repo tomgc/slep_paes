@@ -80,7 +80,9 @@ MINEDUC con espacios/tildes/mayúsculas; `demre/glosas/` → `demre/referencia/`
 - **`egresados_em` trae `MRUN`/`MRUN_IPE` (NNA)** y **`ArchivoB` trae
   `FECHA_NACIMIENTO`**: datos personales → Rama B, fuera del repo.
 - DEMRE B/C/D/Matr/K/L usan `ID_aux` (pseudonimizado); referencia/auxiliares no-PII.
-- La web publica solo agregados con supresión de celdas < 8 (k-anonimato DEMRE).
+- La web publica solo agregados y muestra todos los grupos, sin mínimo de casos
+  (decisión del titular, 2026-12-29). El DEMRE ya omite o agrupa en origen los
+  registros con menos de 8 casos.
 
 ## 6. Estado (2026-07-01)
 
