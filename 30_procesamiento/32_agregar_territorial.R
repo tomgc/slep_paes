@@ -3,8 +3,8 @@
 # -----------------------------------------------------------------------------
 # Proyecto : slep_paes
 # Proposito: Agregar los DOS FOCOS del panorama al arbol territorial
-#            RBD -> comuna -> SLEP -> region -> nacional, aplicando supresion de
-#            celdas chicas (UMBRAL_SUPRESION_CELDA, k-anonimato DEMRE).
+#            RBD -> comuna -> SLEP -> region -> nacional. El minimo de casos es
+#            UMBRAL_SUPRESION_CELDA; desde 2026-12-29 vale 1 (no oculta nada).
 #              FOCO COBERTURA: embudo egresados(denominador) -> inscritos ->
 #                rendidos -> resultados_validos -> postulantes -> seleccionados,
 #                con categoria EXPLICITA de "rezagados" (rinden sin RBD_ENS de
@@ -98,8 +98,8 @@ mapa_territorial <- function(cat_estab, cat_slep) {
   dplyr::left_join(base, slep, by = "rbd")
 }
 
-# Suprime celdas chicas: todo conteo 0 < n < UMBRAL_SUPRESION_CELDA se marca como
-# suprimido (n -> NA, flag TRUE). No se muestra el conteo exacto que individualiza.
+# Marca como suprimido (n -> NA, flag TRUE) todo conteo 0 < n < umbral. Con
+# UMBRAL_SUPRESION_CELDA = 1 no se suprime ninguna celda y el cero sigue en cero.
 aplicar_supresion <- function(df, col_n = "n", umbral = UMBRAL_SUPRESION_CELDA) {
   n <- df[[col_n]]
   suprimir <- !is.na(n) & n > 0 & n < umbral
@@ -142,8 +142,8 @@ agregar_conteo_territorial <- function(df_personas, mapa, by = character(0)) {
 # NEM, Ranking) en vez de un headcount. Al ser cada fila una observacion
 # persona-indicador, mean(valor_col) por entidad territorial ya queda
 # ponderado por nº de observaciones (no hace falta reponderar aparte).
-# Cuando la celda se suprime (n < umbral), la media TAMBIEN se enmascara: un
-# promedio de <8 personas sigue siendo informacion individualizable.
+# Si la celda se suprimiera (n < umbral), la media TAMBIEN se enmascara. Con el
+# umbral en 1 no ocurre: la media de una sola persona es su puntaje y se publica.
 agregar_promedio_territorial <- function(df_personas, mapa, valor_col, by = character(0)) {
   d <- dplyr::left_join(df_personas, mapa, by = "rbd")
   resumir <- function(datos, agrupar_por) {

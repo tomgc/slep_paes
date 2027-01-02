@@ -89,14 +89,17 @@ NOMBRES_REGION <- c(
 )
 
 # ============================================================================
-# Gobernanza: supresion de celdas chicas (constante nombrada, POLITICA 5.3.10)
+# Gobernanza: minimo de casos por celda (constante nombrada, POLITICA 5.3.10)
 # ============================================================================
-# El panorama publica AGREGADOS territoriales, nunca microdato ni identificadores
-# de postulantes. Toda celda con < UMBRAL_SUPRESION_CELDA personas se suprime.
-# El umbral se ALINEA con el k-anonimato que el DEMRE aplica en origen (k=8, Ley
-# 19.628; ver contexto_paes.md). NO es un numero inventado: es el estandar de la
-# fuente. Redaccion normativa completa en gobernanza_datos.md.
-UMBRAL_SUPRESION_CELDA <- 8L  # celdas con < 8 personas se suprimen (k-anonimato DEMRE)
+# El panorama publica AGREGADOS territoriales, nunca las bases ni identificadores
+# de postulantes. Decision del titular (2026-12-29): no hay un minimo de casos
+# para mostrar un resultado, aunque sea de una sola persona; los datos de origen
+# son publicos (DEMRE y MINEDUC). Con el valor 1, aplicar_supresion() (32_) no
+# oculta ninguna celda y el cero sigue siendo cero. Lo que el DEMRE omite o
+# agrupa en origen (menos de 8 casos) no se puede deshacer aqui.
+# Ver gobernanza_datos.md seccion 2 y
+# decisiones/20261229_decision_sin_minimo_de_casos.md.
+UMBRAL_SUPRESION_CELDA <- 1L  # 1 = no se oculta ninguna celda (antes 8)
 
 # ============================================================================
 # Dominio PAES: vocabulario estable (provenance: contexto_paes.md + glosas DEMRE)

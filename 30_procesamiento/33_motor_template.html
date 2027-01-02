@@ -115,7 +115,7 @@ function covSel(ctx, anio, etapa, coh){
     if(g.nsel!=null) nsel+=g.nsel; if(g.np1!=null) np1+=g.np1; });
   if(vistos===0 && ocultos===0) return null;
   return {n:(vistos?n:null), sup:false, parcial:ocultos>0,
-          nsel:(nsel||null), np1:(np1||null), pct1:(etapa==="seleccion"&&nsel>0)?100*np1/nsel:null};
+          nsel:(nsel||null), np1:(nsel>0?np1:null), pct1:(etapa==="seleccion"&&nsel>0)?100*np1/nsel:null};
 }
 // Denominador de cobertura: egresados SOLO en cohorte "actual". En "anterior" y
 // "todas" el numerador de cada etapa mezcla cohortes (mas personas que los
@@ -145,8 +145,7 @@ function fmtPct(x){ if(x==null||isNaN(x)) return "—"; return (x<100? x.toFixed
 function fmtMean(x){ if(x==null||isNaN(x)) return "—"; return String(Math.round(x)); }
 // KPI de prioridad: "62% (n=358)" -- formato pedido para la card standalone.
 function fmtPrioridad(pct,n){ if(pct==null||n==null||isNaN(pct)) return null; return Math.round(pct)+"% (n="+fmt(n)+")"; }
-var SUP_TXT = "sin dato (resguardo estadístico)"; // copy del patron hermano (idps)
-var SUP_SHORT = "resguardo";
+var SIN_DATO = "Sin dato"; // no hay ninguna persona en el grupo (o falta la base del %)
 var ETAPAS = M.etapas, PRUEBAS = M.pruebas, CONTEXTO = M.contexto;
 
 // ===========================================================================
@@ -294,7 +293,7 @@ function ContextStrip(ctx){
             : h("span",{key:"dot",style:{width:"11px",height:"11px",flex:"none",background:terrColor(cid,i),borderRadius:"2px"}}),
           h("span",{key:"nm",style:{display:"flex",flexDirection:"column",lineHeight:1.15,textAlign:"left"}},
             h("span",{style:{fontFamily:"var(--font-d)",fontWeight:400,fontSize:"var(--fs-body)",color:"var(--ink)",textDecoration:off?"line-through":"none"}},terrName(cid)),
-            h("span",{style:{fontSize:"var(--fs-overline)",color:"var(--slate)"}}, (eg&&!eg.sup? fmt(eg.n)+" egresados" : SUP_SHORT)))];
+            h("span",{style:{fontSize:"var(--fs-overline)",color:"var(--slate)"}}, (eg&&!eg.sup? fmt(eg.n)+" egresados" : SIN_DATO)))];
         var stl={display:"inline-flex",alignItems:"center",gap:"8px",padding:"5px 10px",background:off?"var(--cream200)":"#fff",border:"1px solid var(--line2)",borderRadius:"4px",opacity:off?0.65:1};
         return esRegion
           ? h("button",{key:cid,onClick:function(){ var e=Object.assign({},s.comExcl); if(off){delete e[cod];}else{e[cod]=true;} ctx.upd({comExcl:e}); },style:Object.assign({cursor:"pointer",fontFamily:"var(--font-b)"},stl)}, contenido)
@@ -309,9 +308,6 @@ function ContextStrip(ctx){
 function noteStrip(text,acc,soft){ return h("div",{style:{background:soft,borderLeft:"3px solid "+acc,padding:"10px 14px",borderRadius:"0 4px 4px 0",fontSize:"var(--fs-body)",color:"var(--ink2)",lineHeight:1.5,maxWidth:"940px"}},text); }
 function card(extra,children){ return h("div",{style:Object.assign({background:"#fff",border:"1px solid var(--line)",borderRadius:"8px",padding:"18px",boxShadow:"0 2px 8px rgba(74,39,70,.08)"},extra||{})},children); }
 function cardTitle(t,sub){ return h("div",{style:{marginBottom:"12px"}}, h("div",{style:{fontFamily:"var(--font-d)",fontWeight:400,fontSize:"var(--fs-h4)",color:"var(--ink)"}},t), sub?h("div",{style:{fontSize:"var(--fs-caption)",color:"var(--slate)",marginTop:"2px"}},sub):null); }
-function supBox(hgt){ return h("div",{style:{height:hgt+"px",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",background:"#E7E1D2",borderRadius:"4px"}},
-  h("span",{style:{fontFamily:"var(--font-d)",fontWeight:400,fontSize:"var(--fs-body)",color:"var(--slate)"}},"Sin dato"),
-  h("span",{style:{fontSize:"var(--fs-overline)",color:"var(--slate)",marginTop:"2px"}},"resguardo estadístico · n < "+M.umbral)); }
 
 // ---- Meta de vista --------------------------------------------------------
 function viewMeta(ctx){
@@ -320,11 +316,11 @@ function viewMeta(ctx){
     if(v==="terr") return m==="hist"
       ? {t:"Cobertura en el tiempo", sub:terrName(s.terrSel)+" · participación PAES · "+M.anios[0]+"–"+M.anios[M.anios.length-1], note:"Serie histórica por proceso de admisión. El control de cohorte también aplica aquí (cohorte actual, cohortes anteriores o todas); en «Anteriores» y «Todas», sin una cifra única de egresados del año, la serie se expresa sobre inscritos."}
       : {t:"Embudo de participación PAES", sub:terrName(s.terrSel)+" · admisión "+M.anio_actual+" · egresados → selección", note:"El embudo tiene 6 etapas (sin matrícula, no disponible en el agregado). El control de cohorte separa la cohorte actual (egreso el año previo) de las cohortes anteriores, o suma todas; ambas se territorializan por el establecimiento de egreso."};
-    return {t:"Cobertura — comparación entre territorios", sub:"Embudo por territorio · admisión "+M.anio_actual+" · porcentaje (n)", note:"Comparación en porcentaje sobre "+(activeCohorte(s)==="actual"?"egresados":"inscritos")+", con el número de casos entre paréntesis: % (n). Celdas con n < "+M.umbral+" se muestran como «"+SUP_TXT+"»."};
+    return {t:"Cobertura — comparación entre territorios", sub:"Embudo por territorio · admisión "+M.anio_actual+" · porcentaje (n)", note:"Comparación en porcentaje sobre "+(activeCohorte(s)==="actual"?"egresados":"inscritos")+", con el número de casos entre paréntesis: % (n). «"+SIN_DATO+"» indica que no hay ninguna persona en ese grupo."};
   } else {
     if(v==="terr") return m==="hist"
       ? {t:"Rendimiento en el tiempo", sub:terrName(s.terrSel)+" · media por prueba · "+M.anios[0]+"–"+M.anios[M.anios.length-1]+depSub(s.dep), note:"Serie histórica de la media del mejor puntaje vigente por prueba (mejor de las últimas 4 rendiciones consecutivas, normativa DEMRE; escala "+M.escala.min+"–"+M.escala.max+"). La mediana no está disponible en el agregado; se reporta la media. Corte por dependencia del establecimiento (mapeo DEMRE: 1=Part. Pagado, 2=Part. Subvencionado, 3-4=Municipal; «Sin dato» ≈ 1,3% sin dependencia informada)."+depSlepAviso(s)}
-      : {t:"Distribución de puntajes PAES", sub:terrName(s.terrSel)+" · media por prueba · escala "+M.escala.min+"–"+M.escala.max+" · NEM y Ranking como contexto"+depSub(s.dep), note:"Se reporta la media del mejor puntaje vigente por prueba: el mejor puntaje de cada prueba entre las últimas 4 rendiciones consecutivas (invierno/regular × proceso actual y anterior), según la normativa DEMRE («puntaje bloque»). Agregado territorial, no microdato. NEM y Ranking se muestran como contexto (no son pruebas PAES). Celdas con n < "+M.umbral+" se resguardan. El control «Dependencia» corta por dependencia del establecimiento (mapeo DEMRE: 1=Part. Pagado, 2=Part. Subvencionado, 3-4=Municipal; «Sin dato» ≈ 1,3% sin dependencia informada)."+depSlepAviso(s)};
+      : {t:"Distribución de puntajes PAES", sub:terrName(s.terrSel)+" · media por prueba · escala "+M.escala.min+"–"+M.escala.max+" · NEM y Ranking como contexto"+depSub(s.dep), note:"Se reporta la media del mejor puntaje vigente por prueba: el mejor puntaje de cada prueba entre las últimas 4 rendiciones consecutivas (invierno/regular × proceso actual y anterior), según la normativa DEMRE («puntaje bloque»). Agregado territorial, no microdato. NEM y Ranking se muestran como contexto (no son pruebas PAES). El control «Dependencia» corta por dependencia del establecimiento (mapeo DEMRE: 1=Part. Pagado, 2=Part. Subvencionado, 3-4=Municipal; «Sin dato» ≈ 1,3% sin dependencia informada)."+depSlepAviso(s)};
     return {t:"Rendimiento — comparación entre territorios", sub:"Media de puntaje por prueba · admisión "+M.anio_actual+" · media (n)"+depSub(s.dep), note:"Cada celda muestra la media del mejor puntaje vigente por prueba (mejor de las últimas 4 rendiciones consecutivas —invierno/regular × actual/anterior—, normativa DEMRE) y, entre paréntesis, el número de casos. Heatmap por columna: menor media = más alerta. NEM y Ranking van como contexto. El control «Dependencia» corta por dependencia del establecimiento (mapeo DEMRE: 1=Part. Pagado, 2=Part. Subvencionado, 3-4=Municipal; «Sin dato» ≈ 1,3% sin dependencia informada)."};
   }
 }
@@ -375,7 +371,7 @@ function funnelSvg(stages, acc){
     var w=Math.max((pct!=null?pct:0)/100*areaW,2), x=cx-w/2;
     els.push(h("rect",{key:"r"+i,x:x,y:y,width:w,height:slabH,rx:3,fill:acc,opacity:(0.4+i*0.1).toFixed(2)}));
     els.push(h("text",{key:"l"+i,x:labelW,y:y+slabH/2+4,textAnchor:"end",fill:"var(--ink)",fontFamily:"var(--font-b)",fontWeight:500,fontSize:"var(--fs-caption)"},s.label));
-    var rot = s.sup ? SUP_SHORT : (pct!=null? (fmtPct(pct)+" ("+fmt(s.n)+")") : "—");
+    var rot = s.sup ? SIN_DATO : (pct!=null? (fmtPct(pct)+" ("+fmt(s.n)+")") : "—");
     els.push(h("text",{key:"p"+i,x:labelW+20+areaW+14,y:y+slabH/2+4,textAnchor:"start",fill:"var(--ink2)",fontFamily:"var(--font-b)",fontWeight:500,fontSize:"var(--fs-body)"},rot));
   });
   return h("svg",{viewBox:"0 0 "+W+" "+H,style:{width:"100%",height:"auto",display:"block"}},els);
@@ -405,21 +401,20 @@ function retencionComunas(ctx){
             h("polygon",{points:"10,50 "+poly+" 190,50",fill:col,opacity:0.1}),
             h("polyline",{points:poly,fill:"none",stroke:col,strokeWidth:2}),
             pts.map(function(p,i){return h("circle",{key:i,cx:p[0],cy:p[1],r:2.2,fill:col});})),
-          h("div",{style:{fontSize:"var(--fs-caption)",color:"var(--slate)",marginTop:"4px"}}, (base&&sel!=null)? ("seleccionados "+(sel/base*100).toFixed(0)+"% · "+fmt(sel)+" de "+fmt(base)) : SUP_SHORT));
+          h("div",{style:{fontSize:"var(--fs-caption)",color:"var(--slate)",marginTop:"4px"}}, (base&&sel!=null)? ("seleccionados "+(sel/base*100).toFixed(0)+"% · "+fmt(sel)+" de "+fmt(base)) : SIN_DATO));
       }))]);
 }
 // KPI: prioridad de la carrera seleccionada (Camino B). Solo existe en la
 // fila etapa=="seleccion" (32_agregar_territorial.R); nunca se fabrica para
-// otras etapas. Supresion: reusa el MISMO flag `sup` de esa fila de
-// "seleccion" (32 ya enmascara n_prioridad_1/pct_prioridad_1 a NA cuando
-// n_seleccionados < 8) -- no se inventa un umbral separado.
+// otras etapas. Sin personas seleccionadas en el grupo -> SIN_DATO. El flag
+// `sup` de esa fila viene de 32_ y desde 2026-12-29 nunca es verdadero.
 function prioridadKpiCard(ctx){
   var acc=ctx.acc, id=ctx.state.terrSel;
   var g=covSel(ctx, M.anio_actual, "seleccion", activeCohorte(ctx.state));  // respeta exclusion de comunas
   var suprimido = !g || g.sup || g.pct1==null;
   return card({},[cardTitle("Prioridad de la carrera seleccionada", terrName(id)+" · % de seleccionados en su 1.ª preferencia · admisión "+M.anio_actual),
     suprimido
-      ? h("div",{style:{height:"48px",display:"flex",alignItems:"center",paddingLeft:"4px",background:"#E7E1D2",borderRadius:"4px",fontSize:"var(--fs-caption)",color:"var(--slate)"}}, SUP_TXT)
+      ? h("div",{style:{height:"48px",display:"flex",alignItems:"center",paddingLeft:"4px",background:"#E7E1D2",borderRadius:"4px",fontSize:"var(--fs-caption)",color:"var(--slate)"}}, SIN_DATO)
       : h("div",{style:{display:"flex",alignItems:"baseline",gap:"10px",flexWrap:"wrap"}},
           h("span",{style:{fontFamily:"var(--font-d)",fontWeight:900,fontSize:"var(--fs-h2)",color:acc,lineHeight:1}}, fmtPrioridad(g.pct1, g.np1)),
           h("span",{style:{fontSize:"var(--fs-caption)",color:"var(--slate)"}}, "de "+fmt(g.nsel)+" seleccionados"))]);
@@ -503,7 +498,7 @@ function nameCell(id,idx){ return h("td",{style:{padding:"9px 9px",textAlign:"ri
 var BRK = "1.5px solid rgba(21,62,94,.42)";   // borde exterior del grupo (plum tenue)
 var BRK_IN = "1px solid var(--line2)";         // separacion interna sutil (sel | prioridad)
 function supCell(key,bl,br){ return h("td",{key:key,style:{padding:"9px 9px",textAlign:"center",background:"#E7E1D2",borderBottom:"1px solid var(--line)",borderLeft:bl||"none",borderRight:br||"none"}},
-  h("span",{style:{fontSize:"var(--fs-overline)",fontWeight:700,color:"var(--slate)"}},SUP_SHORT)); }
+  h("span",{style:{fontSize:"var(--fs-overline)",fontWeight:700,color:"var(--slate)"}},SIN_DATO)); }
 function CobComp(ctx){
   var acc=ctx.acc, ids=ctx.state.compSel, anio=M.anio_actual, coh=activeCohorte(ctx.state);
   var keys=["inscripcion","rendicion","resultados","postulacion","seleccion"];
@@ -540,7 +535,7 @@ function CobComp(ctx){
   ];
   var rows=ids.map(function(id,idx){ var eg=covGet(id,anio,"egresados",coh), b=baseN(id);
     // En cohorte mixta (anterior/todas) no hay cifra unica de egresados -> "—".
-    var egTxt=(coh!=="actual")?"—":((eg&&!eg.sup)?fmt(eg.n):((eg&&eg.sup)?SUP_SHORT:"—"));
+    var egTxt=(coh!=="actual")?"—":((eg&&!eg.sup)?fmt(eg.n):((eg&&eg.sup)?SIN_DATO:"—"));
     var egCell=h("td",{style:{padding:"9px 9px",textAlign:"center",borderBottom:"1px solid var(--line)",fontFamily:"var(--font-b)",fontWeight:600,fontSize:"var(--fs-body)",color:"var(--ink2)"}}, egTxt);
     var ultima=(idx===ids.length-1);
     var cells=keys.map(function(k){ var esSel=(k==="seleccion"); var st=covGet(id,anio,k,coh);
@@ -578,7 +573,7 @@ function meanBars(ctx, items, muted){
       h("span",{style:{fontFamily:"var(--font-d)",fontWeight:400,fontSize:"var(--fs-body)",color:"var(--ink)",flex:1}},p.name),
       (g&&!g.sup)?h("span",{style:{fontSize:"var(--fs-caption)",color:"var(--slate)"}},"media "+fmtMean(g.media)+" · n = "+fmt(g.n)):null);
     var body;
-    if(!g||g.sup){ body=h("div",{style:{height:"22px",display:"flex",alignItems:"center",paddingLeft:"4px",background:"#E7E1D2",borderRadius:"4px",fontSize:"var(--fs-caption)",color:"var(--slate)"}},SUP_TXT); }
+    if(!g||g.sup){ body=h("div",{style:{height:"22px",display:"flex",alignItems:"center",paddingLeft:"4px",background:"#E7E1D2",borderRadius:"4px",fontSize:"var(--fs-caption)",color:"var(--slate)"}},SIN_DATO); }
     else { var w=(g.media-lo)/(hi-lo)*100;
       body=h("div",{style:{position:"relative",height:"22px",background:"var(--cream200)",borderRadius:"4px"}},
         h("div",{style:{position:"absolute",left:0,top:0,bottom:0,width:w+"%",background:col,opacity:muted?0.4:0.8,borderRadius:"4px"}}),
@@ -631,7 +626,7 @@ function RenComp(ctx){
     h("div",{key:"lg",style:{display:"flex",alignItems:"center",gap:"16px",marginBottom:"12px",flexWrap:"wrap",fontSize:"var(--fs-caption)",color:"var(--slate)"}},
       h("span",{},"Cada celda: media del mejor puntaje vigente por prueba (n) —mejor de las últimas 4 rendiciones consecutivas, normativa DEMRE—. Heatmap por columna en las pruebas: menor media = más alerta. NEM y Ranking van como contexto."),
       heatLegend("menor media (más alerta)"),
-      h("span",{style:{display:"inline-flex",alignItems:"center",gap:"6px"}},h("span",{style:{width:"22px",height:"14px",borderRadius:"3px",background:"#E7E1D2",display:"inline-block"}}),SUP_TXT)),
+      h("span",{style:{display:"inline-flex",alignItems:"center",gap:"6px"}},h("span",{style:{width:"22px",height:"14px",borderRadius:"3px",background:"#E7E1D2",display:"inline-block"}}),SIN_DATO)),
     h("div",{key:"w",style:{overflowX:"auto"}}, h("table",{style:{width:"100%",minWidth:"760px"}}, h("thead",{},h("tr",{},th)), h("tbody",{},rows)))]);
 }
 
@@ -758,34 +753,34 @@ function currentSheet(ctx){
     if(s.vista==="comp"){ name="Cobertura comparacion";
       aoa=[["Cohorte: "+cohLbl],[],["Territorio","Egresados","Inscritos %","Inscritos n","Rindio %","Rindio n","Validos %","Validos n","Postulo %","Postulo n","Seleccionado %","Seleccionado n"]];
       s.compSel.forEach(function(id){ var eg=covGet(id,anio,"egresados",coh), base=baseCob(id,anio,coh);
-        var row=[terrName(id), (coh!=="actual")?"—":((eg&&!eg.sup)?eg.n:"resguardo")];
+        var row=[terrName(id), (coh!=="actual")?"—":((eg&&!eg.sup)?eg.n:SIN_DATO)];
         ["inscripcion","rendicion","resultados","postulacion","seleccion"].forEach(function(k){ var st=covGet(id,anio,k,coh);
-          if(!st||st.sup||!base){ row.push("resguardo"); row.push("resguardo"); } else { row.push(Math.round(st.n/base*100)); row.push(st.n); } }); aoa.push(row); }); }
+          if(!st||st.sup||!base){ row.push(SIN_DATO); row.push(SIN_DATO); } else { row.push(Math.round(st.n/base*100)); row.push(st.n); } }); aoa.push(row); }); }
     else if(s.modo==="hist"){ name="Cobertura historica"; var id=s.terrSel;
       var baseLbl=coh==="actual"?"% egresados":"% inscritos";
       aoa=[["Territorio: "+terrName(id)+" · "+cohLbl],[],["Ano","Rindio "+baseLbl,"Seleccionado "+baseLbl]];
       M.anios.forEach(function(y){ var ri=covGet(id,y,"rendicion",coh),se=covGet(id,y,"seleccion",coh),b=baseCob(id,y,coh);
-        aoa.push([y, (b&&ri&&!ri.sup)?Math.round(ri.n/b*100):"resguardo", (b&&se&&!se.sup)?Math.round(se.n/b*100):"resguardo"]); }); }
+        aoa.push([y, (b&&ri&&!ri.sup)?Math.round(ri.n/b*100):SIN_DATO, (b&&se&&!se.sup)?Math.round(se.n/b*100):SIN_DATO]); }); }
     else { name="Cobertura actual"; var id2=s.terrSel;
       var baseLbl3=coh==="actual"?"% de egresados":"% de inscritos";
       aoa=[["Territorio: "+terrName(id2)+" · admision "+anio+" · "+cohLbl],[],["Etapa","n",baseLbl3]];
       var base2=baseCob(id2,anio,coh); ETAPAS.forEach(function(e){
         if(e.k==="egresados" && coh!=="actual"){ aoa.push([e.label,"—",""]); return; }
         var g=covGet(id2,anio,e.k,coh);
-        var pct = (base2&&g&&!g.sup)?Math.round(g.n/base2*100):""; aoa.push([e.label, (g&&!g.sup)?g.n:"resguardo", pct]); }); }
+        var pct = (base2&&g&&!g.sup)?Math.round(g.n/base2*100):""; aoa.push([e.label, (g&&!g.sup)?g.n:SIN_DATO, pct]); }); }
   } else {
     var cols=PRUEBAS.concat(CONTEXTO);
     var dep=s.dep||"todas", depLbl="Dependencia: "+DEP_NOMBRE(dep);
     if(s.vista==="comp"){ name="Rendimiento comparacion";
       var hd=["Territorio"]; cols.forEach(function(p){ hd.push((p.sigla||p.name)+" media"); hd.push((p.sigla||p.name)+" n"); }); aoa=[["Cohorte: "+cohLbl+" · "+depLbl],[],hd];
       s.compSel.forEach(function(id){ var row=[terrName(id)]; cols.forEach(function(p){ var g=renGet(id,anio,p.k,coh,dep);
-        if(!g||g.sup){ row.push("resguardo"); row.push("resguardo"); } else { row.push(Math.round(g.media)); row.push(g.n); } }); aoa.push(row); }); }
+        if(!g||g.sup){ row.push(SIN_DATO); row.push(SIN_DATO); } else { row.push(Math.round(g.media)); row.push(g.n); } }); aoa.push(row); }); }
     else if(s.modo==="hist"){ name="Rendimiento historico"; var id3=s.terrSel;
       var hd2=["Ano"]; PRUEBAS.forEach(function(p){ hd2.push(p.name); }); aoa=[["Territorio: "+terrName(id3)+" · "+cohLbl+" · "+depLbl],[],hd2];
-      M.anios.forEach(function(y){ var row=[y]; PRUEBAS.forEach(function(p){ var g=renGet(id3,y,p.k,coh,dep); row.push((g&&!g.sup)?Math.round(g.media):"resguardo"); }); aoa.push(row); }); }
+      M.anios.forEach(function(y){ var row=[y]; PRUEBAS.forEach(function(p){ var g=renGet(id3,y,p.k,coh,dep); row.push((g&&!g.sup)?Math.round(g.media):SIN_DATO); }); aoa.push(row); }); }
     else { name="Rendimiento actual"; var id4=s.terrSel; aoa=[["Territorio: "+terrName(id4)+" · admision "+anio+" · "+cohLbl+" · "+depLbl],[],["Prueba","Media","n","Tipo"]];
-      PRUEBAS.forEach(function(p){ var g=renGet(id4,anio,p.k,coh,dep); aoa.push([p.name, (g&&!g.sup)?Math.round(g.media):"resguardo", (g&&!g.sup)?g.n:"resguardo","Prueba PAES"]); });
-      CONTEXTO.forEach(function(p){ var g=renGet(id4,anio,p.k,coh,dep); aoa.push([p.name, (g&&!g.sup)?Math.round(g.media):"resguardo", (g&&!g.sup)?g.n:"resguardo","Contexto"]); }); }
+      PRUEBAS.forEach(function(p){ var g=renGet(id4,anio,p.k,coh,dep); aoa.push([p.name, (g&&!g.sup)?Math.round(g.media):SIN_DATO, (g&&!g.sup)?g.n:SIN_DATO,"Prueba PAES"]); });
+      CONTEXTO.forEach(function(p){ var g=renGet(id4,anio,p.k,coh,dep); aoa.push([p.name, (g&&!g.sup)?Math.round(g.media):SIN_DATO, (g&&!g.sup)?g.n:SIN_DATO,"Contexto"]); }); }
   }
   return {name:name, aoa:aoa};
 }
@@ -802,7 +797,7 @@ function Notes(ctx){
   var open=ctx.state.notesOpen, acc=ctx.acc;
   var head=h("button",{onClick:function(){ctx.upd({notesOpen:!open});},style:{width:"100%",display:"flex",alignItems:"center",gap:"10px",background:"var(--cream50)",border:"1px solid var(--line)",borderTop:"2px solid var(--plum)",borderRadius:open?"6px 6px 0 0":"6px",padding:"14px 18px",cursor:"pointer",textAlign:"left"}},
     h("span",{style:{fontFamily:"var(--font-d)",fontWeight:400,fontSize:"var(--fs-body)",color:"var(--plum)",flex:1}},"Notas metodológicas"),
-    h("span",{style:{fontSize:"var(--fs-body)",color:"var(--slate)"}}, open?"Ocultar":"Fuente, cobertura temporal, resguardo de celdas"),
+    h("span",{style:{fontSize:"var(--fs-body)",color:"var(--slate)"}}, open?"Ocultar":"Fuente, cobertura temporal, grupos de pocas personas"),
     h("span",{style:{fontSize:"var(--fs-body)",color:"var(--plum)",transform:open?"rotate(180deg)":"none"}},"▾"));
   function item(t,d,em){ return h("div",{key:t}, h("div",{style:{fontFamily:"var(--font-d)",fontWeight:400,fontSize:"var(--fs-body)",color:em?acc:"var(--ink)",marginBottom:"3px"}},t), h("div",{style:{fontSize:"var(--fs-body)",color:"var(--slate)",lineHeight:1.55}},d)); }
   var body=open?h("div",{style:{border:"1px solid var(--line)",borderTop:0,borderRadius:"0 0 6px 6px",padding:"18px",background:"#fff"}},
@@ -810,7 +805,7 @@ function Notes(ctx){
       item("Fuente","DEMRE — bases públicas del proceso de admisión (inscripción, rendición, resultados, postulación, selección) y MINEDUC (egresados de enseñanza media). Agregadas a nivel territorial por el pipeline del proyecto."),
       item("Cobertura temporal","Procesos de admisión "+M.anios[0]+"–"+M.anios[M.anios.length-1]+". La vista actual usa "+M.anio_actual+"; la histórica, toda la serie. El denominador del embudo son las y los egresados de enseñanza media del año."),
       item("Cohortes anteriores","Personas que rinden la PAES habiendo egresado de enseñanza media en años anteriores (no la generación fresca del año previo). Se territorializan por su establecimiento educacional de egreso, igual que la cohorte actual, y el control de cohorte permite verlas por separado, ver solo la cohorte actual, o sumar ambas.",true),
-      item("Resguardo de celdas","Las celdas con menos de "+M.umbral+" casos (n < "+M.umbral+") no muestran su valor: aparecen como «"+SUP_TXT+"» en gris plano. Nunca se dejan vacías ni como error visual.",true),
+      item("Grupos de pocas personas","Mostramos todos los grupos, también los de pocas personas. El DEMRE ya omite o agrupa registros con menos de 8 casos en los datos que publica: eso viene de la fuente y no podemos deshacerlo. «"+SIN_DATO+"» indica que no hay ninguna persona en ese grupo.",true),
       item("Rendimiento","Se reporta la media del mejor puntaje vigente por prueba en escala "+M.escala.min+"–"+M.escala.max+" (Competencia Lectora, Matemática 1 y 2, Ciencias, Historia y Ciencias Sociales). «Vigente» = el mejor puntaje de cada prueba entre las últimas 4 rendiciones consecutivas (invierno/regular × proceso actual y anterior), regla oficial DEMRE («puntaje bloque»). La mediana y la desviación no están disponibles en el agregado. NEM y Ranking se muestran como contexto."),
       item("Modelo de puntajes","Los puntajes PAES se construyen con el modelo de Rasch (teoría de respuesta al ítem), comparables entre aplicaciones. No se asume azar ni discriminación por ítem en esta presentación."),
       item("Nivel territorial","El motor opera a nivel nacional, región, SLEP y comuna. No se identifica ni se reporta ningún establecimiento educacional individual."))):null;
